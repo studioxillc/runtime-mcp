@@ -1,27 +1,55 @@
-import { expect, test, describe } from 'bun:test';
+import { describe, expect, test, afterEach } from 'bun:test';
 import { PackageManager } from '../src/loader/PackageManager.js';
 import { ProcessManager } from '../src/runtime/ProcessManager.js';
 import fs from 'fs/promises';
 import { join } from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 describe('Loader and Runtime', () => {
-  const packageDir = join(__dirname, '../.test-mcp-packages');
-  const pkgManager = new PackageManager(packageDir);
-  const processManager = new ProcessManager();
+  const pkgManager = new PackageManager(join(process.cwd(), '.test-mcp-packages'));
+
+  afterEach(async () => {
+    try {
+      await pkgManager.cleanAll();
+    } catch {}
+  });
 
   test('PackageManager should install a package', async () => {
-    // We install a very small, harmless package or a local test package.
-    // For test purposes, let's just make sure the directory is created.
-    await pkgManager.init();
-    const pkgJsonPath = join(packageDir, 'package.json');
-    const stats = await fs.stat(pkgJsonPath);
-    expect(stats.isFile()).toBe(true);
+    // We can use a lightweight package for testing
+    await pkgManager.install('is-even');
+    const path = pkgManager.getPackagePath('is-even');
     
-    // Clean up
-    await fs.rm(packageDir, { recursive: true, force: true });
+    const stats = await fs.stat(path);
+    expect(stats.isDirectory()).toBe(true);
+  });
+
+  test('PackageManager should garbage collect stale packages', async () => {
+    await pkgManager.install('is-odd');
+    
+    // Artificially change the last accessed time to be older than TTL (1 hour)
+    const map = (pkgManager as any).lastAccessed as Map<string, number>;
+    map.set('is-odd', Date.now() - (2 * 60 * 60 * 1000));
+    
+    await pkgManager.garbageCollect();
+    
+    const path = pkgManager.getPackagePath('is-odd');
+    try {
+      await fs.stat(path);
+      throw new Error('Directory should have been deleted');
+    } catch (err: any) {
+      expect(err.code).toBe('ENOENT');
+    }
+  });
+
+  test('PackageManager cleanAll should wipe directory', async () => {
+    await pkgManager.install('is-odd');
+    await pkgManager.cleanAll();
+    
+    try {
+      await fs.stat((pkgManager as any).packageDir);
+      throw new Error('Directory should have been deleted');
+    } catch (err: any) {
+      expect(err.code).toBe('ENOENT');
+    }
   });
 
   // Not actually installing a real package in tests to avoid long downloads,

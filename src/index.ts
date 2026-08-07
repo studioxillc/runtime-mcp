@@ -30,6 +30,25 @@ export const main = () => {
   });
 };
 
-if (process.argv[1] === __filename) {
+import { resolve } from 'path';
+import { processManager, pkgManager } from './runtime/index.js';
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(__filename)) {
   main();
+
+  // Handle graceful shutdown
+  const shutdown = async (signal: string) => {
+    console.log(`\nReceived ${signal}. Shutting down cleanly...`);
+    try {
+      await processManager.stopAll();
+      await pkgManager.cleanAll();
+      process.exit(0);
+    } catch (err) {
+      console.error('Error during shutdown:', err);
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }

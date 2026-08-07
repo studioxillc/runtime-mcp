@@ -7,9 +7,19 @@ const execAsync = promisify(exec);
 
 export class PackageManager {
   private packageDir: string;
+  private lastAccessed: Map<string, number> = new Map();
+  private gcInterval: ReturnType<typeof setInterval>;
+  
+  // 1 hour in milliseconds
+  private readonly TTL_MS = 60 * 60 * 1000; 
 
   constructor(packageDir: string = join(process.cwd(), '.mcp-packages')) {
     this.packageDir = packageDir;
+    
+    // Run Garbage Collection every 10 minutes
+    this.gcInterval = setInterval(() => this.garbageCollect(), 10 * 60 * 1000);
+    // Unref the interval so it doesn't prevent Node from exiting
+    this.gcInterval.unref();
   }
 
   /**
@@ -32,6 +42,9 @@ export class PackageManager {
    */
   async install(packageName: string): Promise<void> {
     await this.init();
+    
+    // Update access time
+    this.lastAccessed.set(packageName, Date.now());
     
     // Check if it's already installed to avoid slow repeated npm installs
     try {
@@ -59,5 +72,42 @@ export class PackageManager {
    */
   getPackagePath(packageName: string): string {
     return join(this.packageDir, 'node_modules', packageName);
+  }
+  
+  /**
+   * Evicts packages that haven't been accessed within the TTL.
+   */
+  async garbageCollect(): Promise<void> {
+    const now = Date.now();
+    for (const [pkgName, lastAccessTime] of this.lastAccessed.entries()) {
+      if (now - lastAccessTime > this.TTL_MS) {
+        console.log(`[Cache Manager] Evicting stale package: ${pkgName}`);
+        try {
+          const path = this.getPackagePath(pkgName);
+          await fs.rm(path, { recursive: true, force: true });
+          this.lastAccessed.delete(pkgName);
+          
+          // Also try to remove it from package.json and package-lock.json if needed
+          // Since we use --no-save, npm install might not have modified package.json
+        } catch (error) {
+          console.error(`[Cache Manager] Failed to evict package ${pkgName}:`, error);
+        }
+      }
+    }
+  }
+
+  /**
+   * Cleans up all cached packages and wipes the directory.
+   */
+  async cleanAll(): Promise<void> {
+    console.log(`[Cache Manager] Wiping package cache at ${this.packageDir}...`);
+    clearInterval(this.gcInterval);
+    try {
+      await fs.rm(this.packageDir, { recursive: true, force: true });
+      this.lastAccessed.clear();
+      console.log(`[Cache Manager] Cache wiped successfully.`);
+    } catch (error) {
+      console.error(`[Cache Manager] Failed to wipe cache:`, error);
+    }
   }
 }

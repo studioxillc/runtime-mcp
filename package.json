@@ -21,11 +21,17 @@
   },
   "homepage": "https://github.com/studioxillc/runtime-mcp#readme",
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^26.1.2",
+    "bun-types": "^1.3.14",
     "eslint": "^10.8.0",
     "prettier": "^3.9.6",
     "ts-node": "^10.9.2",
     "typescript": "~5.5.0",
     "typescript-eslint": "^8.66.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "express": "^5.2.1"
   }
 }

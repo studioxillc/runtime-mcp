@@ -7,3 +7,5 @@ Session log. After each work session, append an entry.
 ### Completed
 - [x] Initialized epic structure and task files.
 - [x] Task 1: Setup Project & Architecture Docs (Initialized TS project, ESLint, Prettier, CONTEXT.md, ADR 001)
+- Switched to Bun for bundling and pnpm for package management.
+- [x] Task 2: Registry Service (Created MCP Config interfaces, RegistryManager class, and unit tests)

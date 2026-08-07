@@ -12,8 +12,11 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(express.json());
 
+import { mcpRouter } from './routes/mcp.js';
+
 // API Routes
 app.use('/api/registry', registryRouter);
+app.use('/mcp', mcpRouter);
 
 // Serve static files for the Web UI
 const publicDir = join(__dirname, '../public');

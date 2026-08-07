@@ -30,6 +30,6 @@ graph TD
 |------|----------|--------|-------------|
 | [Task 1](tasks/task-1.md) | 🥇 | [x] | Setup Project & Architecture Docs |
 | [Task 2](tasks/task-2.md) | 🥇 | [x] | Registry Service (Config Management) |
-| [Task 3](tasks/task-3.md) | 🥈 | [ ] | Dynamic Loader & Thread/Process Manager |
+| [Task 3](tasks/task-3.md) | 🥈 | [x] | Dynamic Loader & Thread/Process Manager |
 | [Task 4](tasks/task-4.md) | 🥈 | [ ] | HTTP Routing & SSE Transport Proxy |
 | [Task 5](tasks/task-5.md) | 🥉 | [ ] | Registration API endpoints |

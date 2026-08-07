@@ -15,7 +15,10 @@ export class SseProxyTransport {
     res.flushHeaders();
 
     // Send the initial endpoint for POST messages
-    res.write(`event: endpoint\ndata: /mcp/${req.params.package_name}/message?sessionId=${sessionId}\n\n`);
+    const host = req.get('host') || 'localhost:3000';
+    const protocol = req.protocol || 'http';
+    const absoluteUrl = `${protocol}://${host}/mcp/${req.params.package_name}/message?sessionId=${sessionId}`;
+    res.write(`event: endpoint\ndata: ${absoluteUrl}\n\n`);
 
     this.activeConnections.set(sessionId, res);
 

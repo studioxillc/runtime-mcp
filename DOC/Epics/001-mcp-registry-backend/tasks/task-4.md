@@ -4,7 +4,7 @@
 - **Branch**: `epic/001/task-4-routing`
 - **Depends on**: Task 3
 - **Files touched**: `src/server.ts`, `src/routes/mcp.ts`, `src/transport/sse.ts`
-- **Status**: [ ] not started
+- **Status**: [x] completed
 
 ## Acceptance Criteria
 - An HTTP Server (Express or Fastify).
@@ -13,6 +13,6 @@
 - Responds back with the output from the MCP server.
 
 ## Steps
-- [ ] Initialize Express or Fastify in `server.ts`.
-- [ ] Create SSE transport integration in `sse.ts`.
-- [ ] Create routing logic to map the `:package_name` to a running `ProcessManager` instance.
+- [x] Initialize Express or Fastify in `server.ts`.
+- [x] Create SSE transport integration in `sse.ts`.
+- [x] Create routing logic to map the `:package_name` to a running `ProcessManager` instance.

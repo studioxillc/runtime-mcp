@@ -32,13 +32,23 @@ export class PackageManager {
    */
   async install(packageName: string): Promise<void> {
     await this.init();
+    
+    // Check if it's already installed to avoid slow repeated npm installs
+    try {
+      await fs.access(this.getPackagePath(packageName));
+      console.log(`Package ${packageName} is already installed, skipping.`);
+      return;
+    } catch {
+      // Doesn't exist, proceed to install
+    }
+
     console.log(`Installing package ${packageName} in ${this.packageDir}...`);
     // Use npm install to get the package
     const { stdout, stderr } = await execAsync(`npm install ${packageName} --no-save`, {
       cwd: this.packageDir
     });
     
-    if (stderr) {
+    if (stderr && !stderr.includes('npm WARN')) {
       console.warn(`npm install stderr for ${packageName}:`, stderr);
     }
     console.log(`Successfully installed ${packageName}`);

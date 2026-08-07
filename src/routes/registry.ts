@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { register, unregister, listConfigs, getConfig } from '../registry/index.js';
 import type { McpPackageConfig } from '../types/index.js';
+import { processManager, pkgManager } from '../runtime/index.js';
 
 export const registryRouter = Router();
 
@@ -20,7 +21,7 @@ registryRouter.get('/:id', (req, res) => {
 });
 
 // POST /api/registry - Register a new config
-registryRouter.post('/', (req, res) => {
+registryRouter.post('/', async (req, res) => {
   try {
     const config = req.body as McpPackageConfig;
     if (!config.id || !config.packageName) {
@@ -29,7 +30,13 @@ registryRouter.post('/', (req, res) => {
     }
     
     register(config);
-    res.status(201).json({ message: 'Registered successfully', config });
+    
+    // Install and start immediately
+    await pkgManager.install(config.packageName);
+    const pkgPath = pkgManager.getPackagePath(config.packageName);
+    await processManager.startPackage(config, pkgPath);
+
+    res.status(201).json({ message: 'Registered and started successfully', config });
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unknown error';
     res.status(409).json({ error: msg });
@@ -37,10 +44,12 @@ registryRouter.post('/', (req, res) => {
 });
 
 // DELETE /api/registry/:id - Unregister a config
-registryRouter.delete('/:id', (req, res) => {
-  const success = unregister(req.params.id);
+registryRouter.delete('/:id', async (req, res) => {
+  const id = req.params.id;
+  const success = unregister(id);
   if (success) {
-    res.json({ message: 'Unregistered successfully' });
+    await processManager.stopPackage(id);
+    res.json({ message: 'Unregistered and stopped successfully' });
   } else {
     res.status(404).json({ error: 'Not found' });
   }

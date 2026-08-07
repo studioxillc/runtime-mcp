@@ -22,6 +22,13 @@ describe('Registry API', () => {
 
   beforeEach(() => {
     clearConfigs();
+    
+    // Mock PackageManager and ProcessManager to avoid real installs and spawns in tests
+    const { pkgManager, processManager } = require('../src/runtime/index.js');
+    pkgManager.install = async () => {};
+    pkgManager.getPackagePath = () => '/tmp/mock-path';
+    processManager.startPackage = async () => ({});
+    processManager.stopPackage = async () => {};
   });
 
   test('POST /api/registry should register a new package', async () => {
@@ -36,7 +43,7 @@ describe('Registry API', () => {
 
     expect(res.status).toBe(201);
     const data = await res.json();
-    expect(data.message).toBe('Registered successfully');
+    expect(data.message).toBe('Registered and started successfully');
 
     // Verify it was added
     expect(getConfig('test-1')).toBeDefined();

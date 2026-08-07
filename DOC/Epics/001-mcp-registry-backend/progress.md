@@ -1,0 +1,9 @@
+# Progress: MCP Registry Backend
+
+Session log. After each work session, append an entry.
+
+## Session 1 — 2026-08-06
+
+### Completed
+- [x] Initialized epic structure and task files.
+- [x] Task 1: Setup Project & Architecture Docs (Initialized TS project, ESLint, Prettier, CONTEXT.md, ADR 001)

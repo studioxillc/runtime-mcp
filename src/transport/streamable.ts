@@ -1,5 +1,4 @@
 import { Worker } from 'worker_threads';
-import { Request, Response } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { randomUUID } from 'crypto';
 

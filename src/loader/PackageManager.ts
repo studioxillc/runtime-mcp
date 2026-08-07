@@ -1,9 +1,9 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { join } from 'path';
 import fs from 'fs/promises';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 export class PackageManager {
   private packageDir: string;
@@ -42,6 +42,12 @@ export class PackageManager {
    */
   async install(packageName: string): Promise<void> {
     await this.init();
+
+    // Validate package name to prevent command injection
+    const validPkgName = /^(@[a-z0-9\-~][a-z0-9\-._~]*\/)?[a-z0-9\-~][a-z0-9\-._~]*$/;
+    if (!validPkgName.test(packageName)) {
+      throw new Error(`Invalid package name: ${packageName}`);
+    }
     
     // Update access time
     this.lastAccessed.set(packageName, Date.now());
@@ -56,8 +62,8 @@ export class PackageManager {
     }
 
     console.log(`Installing package ${packageName} in ${this.packageDir}...`);
-    // Use npm install to get the package
-    const { stdout, stderr } = await execAsync(`npm install ${packageName} --no-save`, {
+    // Use execFile to avoid shell interpretation (safer than exec)
+    const { stdout, stderr } = await execFileAsync('npm', ['install', packageName, '--no-save'], {
       cwd: this.packageDir
     });
     

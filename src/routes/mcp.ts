@@ -1,21 +1,11 @@
 import { Router } from 'express';
-import { sseProxy } from '../transport/sse.js';
-import { ProcessManager } from '../runtime/ProcessManager.js';
-import { PackageManager } from '../loader/PackageManager.js';
+import { streamableProxy } from '../transport/streamable.js';
+import { processManager, pkgManager } from '../runtime/index.js';
 import { getConfig } from '../registry/index.js';
 
 export const mcpRouter = Router();
 
-// In a real app we'd share these instances cleanly
-const pkgManager = new PackageManager();
-const processManager = new ProcessManager();
-
-// Just generate a simple sessionId per connection
-function generateSessionId() {
-  return Math.random().toString(36).substring(2, 15);
-}
-
-mcpRouter.get('/:package_name/sse', async (req, res) => {
+mcpRouter.all('/:package_name', async (req, res) => {
   const packageName = req.params.package_name;
   const config = getConfig(packageName);
   
@@ -35,23 +25,14 @@ mcpRouter.get('/:package_name/sse', async (req, res) => {
       worker = await processManager.startPackage(config, pkgPath);
     }
 
-    const sessionId = generateSessionId();
-    sseProxy.handleSse(sessionId, worker, req, res);
+    // 3. Get or create Streamable HTTP transport
+    const transport = streamableProxy.getTransport(config.id, worker);
+    
+    // 4. Handle the HTTP request
+    await transport.handleRequest(req, res, req.body);
 
   } catch (error) {
-    console.error('Failed to start MCP server:', error);
+    console.error('Failed to handle MCP request:', error);
     res.status(500).send('Internal Server Error');
   }
-});
-
-mcpRouter.post('/:package_name/message', async (req, res) => {
-  const packageName = req.params.package_name;
-  
-  const worker = processManager.getWorker(packageName);
-  if (!worker) {
-    res.status(404).send('Worker not running');
-    return;
-  }
-
-  await sseProxy.handleMessage(worker, req, res);
 });

@@ -18,7 +18,10 @@ export class ProcessManager {
     }
 
     // We use a generic worker wrapper to load the package
-    const wrapperPath = join(__dirname, 'worker-wrapper.ts');
+    const isCompiled = __filename.endsWith('.js');
+    const wrapperPath = isCompiled
+      ? join(__dirname, 'runtime', 'worker-wrapper.js')
+      : join(__dirname, 'worker-wrapper.ts');
 
     const worker = new Worker(wrapperPath, {
       workerData: {

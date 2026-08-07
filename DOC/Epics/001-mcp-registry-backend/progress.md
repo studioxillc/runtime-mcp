@@ -11,3 +11,4 @@ Session log. After each work session, append an entry.
 - [x] Task 2: Registry Service (Created MCP Config interfaces, RegistryManager class, and unit tests)
 - [x] Task 3: Dynamic Loader & Thread/Process Manager (Created PackageManager and ProcessManager to spawn worker_threads for MCP packages)
 - [x] Task 4: HTTP Routing & SSE Transport Proxy (Created SSE transport proxy and mcpRouter for mapping requests to worker threads)
+- [x] Task 5: Registration API endpoints (Integrated processManager into registry API to install and start MCP packages upon registration)

@@ -32,4 +32,4 @@ graph TD
 | [Task 2](tasks/task-2.md) | 🥇 | [x] | Registry Service (Config Management) |
 | [Task 3](tasks/task-3.md) | 🥈 | [x] | Dynamic Loader & Thread/Process Manager |
 | [Task 4](tasks/task-4.md) | 🥈 | [x] | HTTP Routing & SSE Transport Proxy |
-| [Task 5](tasks/task-5.md) | 🥉 | [ ] | Registration API endpoints |
+| [Task 5](tasks/task-5.md) | 🥉 | [x] | Registration API endpoints |

@@ -1,12 +1,10 @@
 import { expect, test, describe, beforeEach } from 'bun:test';
-import { RegistryManager } from '../src/registry/RegistryManager.js';
+import { register, unregister, getConfig, listConfigs, clearConfigs } from '../src/registry/index.js';
 import type { McpPackageConfig } from '../src/types/index.js';
 
-describe('RegistryManager', () => {
-  let registry: RegistryManager;
-
+describe('registry', () => {
   beforeEach(() => {
-    registry = new RegistryManager();
+    clearConfigs();
   });
 
   test('should register and retrieve a configuration', () => {
@@ -16,9 +14,9 @@ describe('RegistryManager', () => {
       env: { API_KEY: '123' },
     };
 
-    registry.register(config);
+    register(config);
     
-    const retrieved = registry.getConfig('test-pkg');
+    const retrieved = getConfig('test-pkg');
     expect(retrieved).toBeDefined();
     expect(retrieved?.packageName).toBe('@test/mcp-server');
     expect(retrieved?.env?.API_KEY).toBe('123');
@@ -30,10 +28,10 @@ describe('RegistryManager', () => {
       packageName: 'pkg-1',
     };
 
-    registry.register(config);
+    register(config);
 
     expect(() => {
-      registry.register(config);
+      register(config);
     }).toThrow("MCP package with ID 'duplicate-pkg' is already registered.");
   });
 
@@ -43,19 +41,19 @@ describe('RegistryManager', () => {
       packageName: 'pkg-2',
     };
 
-    registry.register(config);
-    expect(registry.getConfig('remove-pkg')).toBeDefined();
+    register(config);
+    expect(getConfig('remove-pkg')).toBeDefined();
 
-    const result = registry.unregister('remove-pkg');
+    const result = unregister('remove-pkg');
     expect(result).toBeTrue();
-    expect(registry.getConfig('remove-pkg')).toBeUndefined();
+    expect(getConfig('remove-pkg')).toBeUndefined();
   });
 
   test('should list all configurations', () => {
-    registry.register({ id: 'pkg1', packageName: 'p1' });
-    registry.register({ id: 'pkg2', packageName: 'p2' });
+    register({ id: 'pkg1', packageName: 'p1' });
+    register({ id: 'pkg2', packageName: 'p2' });
 
-    const list = registry.listConfigs();
+    const list = listConfigs();
     expect(list).toHaveLength(2);
     expect(list.map(c => c.id)).toContain('pkg1');
     expect(list.map(c => c.id)).toContain('pkg2');

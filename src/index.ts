@@ -1,7 +1,10 @@
 import express from 'express';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
+import cors from 'cors';
 import { registryRouter } from './routes/registry.js';
+import { mcpRouter } from './routes/mcp.js';
+import { processManager, pkgManager } from './runtime/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -10,10 +13,12 @@ export const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
+app.use(cors());
 app.use(express.json());
 
 // API Routes
 app.use('/api/registry', registryRouter);
+app.use('/mcp', mcpRouter);
 
 // Serve static files for the Web UI
 const publicDir = join(__dirname, '../public');
@@ -27,6 +32,22 @@ export const main = () => {
   });
 };
 
-if (process.argv[1] === __filename) {
+if (process.argv[1] && resolve(process.argv[1]) === resolve(__filename)) {
   main();
+
+  // Handle graceful shutdown
+  const shutdown = async (signal: string) => {
+    console.log(`\nReceived ${signal}. Shutting down cleanly...`);
+    try {
+      await processManager.stopAll();
+      await pkgManager.cleanAll();
+      process.exit(0);
+    } catch (err) {
+      console.error('Error during shutdown:', err);
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }

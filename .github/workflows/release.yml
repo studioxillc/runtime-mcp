@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to npm (Trusted Publishing)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+
+      # npm Trusted Publishing (OIDC) requires Node >= 22.14.0 and npm >= 11.5.1.
+      - name: Ensure npm supports Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          node -v
+          npm -v
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bunx tsc --noEmit
+
+      - name: Build
+        run: bun run build
+
+      - name: Test (unit + E2E)
+        run: bun test
+
+      - name: Publish to npm
+        run: |
+          set -euo pipefail
+          # Authenticate via npm Trusted Publishing (GitHub OIDC); no stored NPM_TOKEN.
+          rm -f ~/.npmrc
+          if [ -f .npmrc ] && grep -q '_authToken' .npmrc; then
+            echo "::error::Project .npmrc contains an auth token; remove it so OIDC Trusted Publishing is used."
+            exit 1
+          fi
+
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${VERSION} (expected v${VERSION})."
+            exit 1
+          fi
+
+          if npm view "@studioxi/runtime-mcp@${VERSION}" version >/dev/null 2>&1; then
+            echo "Version ${VERSION} is already published on npm; nothing to do."
+            exit 0
+          fi
+
+          npm publish --access public

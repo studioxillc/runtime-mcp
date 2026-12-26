@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@thestudioxi/runtime-mcp",
+      "name": "@studioxi/runtime-mcp",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.30.0",
         "cors": "^2.8.6",

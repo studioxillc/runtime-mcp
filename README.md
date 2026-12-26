@@ -1,6 +1,6 @@
-# @thestudioxi/runtime-mcp
+# @studioxi/runtime-mcp
 
-`@thestudioxi/runtime-mcp` is an MCP registry that loads [Model Context Protocol](https://modelcontextprotocol.io) servers at runtime. You register an npm package that implements an MCP server, and the registry installs it, starts it in its own child process, and exposes it over Streamable HTTP. Clients talk to each registered server through one HTTP service instead of managing a separate stdio process for every MCP server.
+`@studioxi/runtime-mcp` is an MCP registry that loads [Model Context Protocol](https://modelcontextprotocol.io) servers at runtime. You register an npm package that implements an MCP server, and the registry installs it, starts it in its own child process, and exposes it over Streamable HTTP. Clients talk to each registered server through one HTTP service instead of managing a separate stdio process for every MCP server.
 
 ## Features
 

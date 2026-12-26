@@ -53,5 +53,5 @@ describe('Loader and Runtime', () => {
   });
 
   // Not actually installing a real package in tests to avoid long downloads,
-  // but we can test ProcessManager with a mock worker if needed.
+  // but ProcessManager is covered end-to-end in tests/e2e.test.ts.
 });
